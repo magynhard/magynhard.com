@@ -1,0 +1,41 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getLocalizedPath, translations, type Locale } from '../i18n/translations';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+}
+
+const { locale, title, description } = Astro.props;
+const t = translations[locale];
+const pageTitle = title ? `${title} — MAGYNHARD` : t.siteTitle;
+const pageDescription = description ?? t.siteDescription;
+const currentPath = Astro.url.pathname;
+const enHref = new URL(getLocalizedPath(currentPath, 'en'), Astro.site ?? 'https://magynhard.com').toString();
+const deHref = new URL(getLocalizedPath(currentPath, 'de'), Astro.site ?? 'https://magynhard.com').toString();
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="de" href={deHref} />
+    <link rel="alternate" hreflang="x-default" href={enHref} />
+  </head>
+  <body class="m-0 p-0 antialiased selection:bg-[#FCCC4E] selection:text-[#141518] min-h-screen flex flex-col">
+    <Header locale={locale} currentPath={currentPath} />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+  </body>
+</html>

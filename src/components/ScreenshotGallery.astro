@@ -1,0 +1,136 @@
+---
+import type { ProjectScreenshot } from '../data/projects';
+import { translations, type Locale } from '../i18n/translations';
+
+interface Props {
+  screenshots: ProjectScreenshot[];
+  locale: Locale;
+  galleryId?: string;
+}
+
+const { screenshots, locale, galleryId = 'gallery' } = Astro.props;
+const t = translations[locale];
+const first = screenshots[0];
+---
+
+{first && (
+  <div class="space-y-3" data-gallery={galleryId}>
+    <figure class="rounded-xl border border-[#2F333B] bg-[#111215] overflow-hidden shadow-xl">
+      <button
+        type="button"
+        class="gallery-trigger block w-full text-left relative group cursor-zoom-in"
+        data-src={first.src}
+        data-caption={first.caption[locale]}
+        aria-label={t.product.clickToZoom}
+      >
+        <img
+          src={first.src}
+          alt={first.alt[locale]}
+          class="gallery-main-img w-full h-auto block"
+          loading="eager"
+        />
+        <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-[#141518]/85 border border-[#2F333B] text-[11px] font-mono-tech text-[#FCCC4E] opacity-85 group-hover:opacity-100 transition">
+          {t.product.clickToZoom}
+        </span>
+      </button>
+      <figcaption class="gallery-caption px-4 py-2.5 text-xs text-[#9AA1AE] border-t border-[#2F333B] bg-[#181A1F]">
+        {first.caption[locale]}
+      </figcaption>
+    </figure>
+
+    {screenshots.length > 1 && (
+      <div class="flex flex-wrap gap-2.5">
+        {screenshots.map((shot, idx) => (
+          <button
+            type="button"
+            class:list={[
+              'gallery-thumb rounded-lg overflow-hidden border transition cursor-pointer w-32 sm:w-40 bg-[#111215]',
+              idx === 0 ? 'border-[#FCCC4E] ring-1 ring-[#FCCC4E]/50' : 'border-[#2F333B] opacity-75 hover:opacity-100',
+            ]}
+            data-src={shot.src}
+            data-alt={shot.alt[locale]}
+            data-caption={shot.caption[locale]}
+          >
+            <img src={shot.src} alt={shot.alt[locale]} class="w-full h-auto block" loading="lazy" />
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+)}
+
+<!-- Lightbox Dialog -->
+<div
+  id={`${galleryId}-lightbox`}
+  class="fixed inset-0 z-[60] hidden bg-black/90 backdrop-blur-sm p-4 sm:p-8 flex items-center justify-center"
+  role="dialog"
+  aria-modal="true"
+>
+  <button
+    type="button"
+    class="lightbox-close absolute top-4 right-4 px-3 py-1.5 rounded-md bg-[#1C1E22] border border-[#2F333B] text-xs font-mono-tech text-[#F2F4F7] hover:border-[#FCCC4E] cursor-pointer"
+  >
+    ESC ×
+  </button>
+  <div class="max-w-5xl w-full space-y-3">
+    <img class="lightbox-img w-full max-h-[80vh] object-contain rounded-xl border border-[#2F333B] bg-[#111215]" src="" alt="" />
+    <p class="lightbox-caption text-center text-xs text-[#9AA1AE]"></p>
+  </div>
+</div>
+
+<script is:inline define:vars={{ galleryId }}>
+  (() => {
+    const root = document.querySelector(`[data-gallery="${galleryId}"]`);
+    const lightbox = document.getElementById(`${galleryId}-lightbox`);
+    if (!root || !lightbox) return;
+
+    const mainImg = root.querySelector('.gallery-main-img');
+    const captionEl = root.querySelector('.gallery-caption');
+    const trigger = root.querySelector('.gallery-trigger');
+    const thumbs = root.querySelectorAll('.gallery-thumb');
+    const lbImg = lightbox.querySelector('.lightbox-img');
+    const lbCap = lightbox.querySelector('.lightbox-caption');
+    const lbClose = lightbox.querySelector('.lightbox-close');
+
+    thumbs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const src = btn.getAttribute('data-src') || '';
+        const alt = btn.getAttribute('data-alt') || '';
+        const cap = btn.getAttribute('data-caption') || '';
+        if (mainImg) {
+          mainImg.setAttribute('src', src);
+          mainImg.setAttribute('alt', alt);
+        }
+        if (captionEl) captionEl.textContent = cap;
+        if (trigger) {
+          trigger.setAttribute('data-src', src);
+          trigger.setAttribute('data-caption', cap);
+        }
+        thumbs.forEach((t) => {
+          t.classList.remove('border-[#FCCC4E]', 'ring-1', 'ring-[#FCCC4E]/50');
+          t.classList.add('border-[#2F333B]', 'opacity-75');
+        });
+        btn.classList.add('border-[#FCCC4E]', 'ring-1', 'ring-[#FCCC4E]/50');
+        btn.classList.remove('border-[#2F333B]', 'opacity-75');
+      });
+    });
+
+    const closeLightbox = () => lightbox.classList.add('hidden');
+
+    trigger?.addEventListener('click', () => {
+      const src = trigger.getAttribute('data-src') || '';
+      const cap = trigger.getAttribute('data-caption') || '';
+      if (lbImg) lbImg.setAttribute('src', src);
+      if (lbCap) lbCap.textContent = cap;
+      lightbox.classList.remove('hidden');
+    });
+
+    lbClose?.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  })();
+</script>

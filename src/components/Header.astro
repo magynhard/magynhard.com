@@ -1,0 +1,157 @@
+---
+import { getLocalizedPath, translations, type Locale } from '../i18n/translations';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+}
+
+const { locale, currentPath } = Astro.props;
+const t = translations[locale];
+const homeUrl = getLocalizedPath('/', locale);
+const enUrl = getLocalizedPath(currentPath, 'en');
+const deUrl = getLocalizedPath(currentPath, 'de');
+---
+
+<header id="site-header" class="border-b border-black/15">
+  <div id="header-inner" class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
+    <!-- Brand Logo (Full at top -> Compact without subtitle on scroll) -->
+    <a href={homeUrl} class="logo-slot shrink-0" aria-label="MAGYNHARD Home">
+      <img
+        src="/brand/magynhard-information-design.svg"
+        alt="MAGYNHARD Information Design"
+        class="logo-full"
+        width="210"
+        height="55"
+      />
+      <img
+        src="/brand/magynhard.svg"
+        alt="MAGYNHARD"
+        class="logo-compact"
+        width="172"
+        height="31"
+      />
+    </a>
+
+    <!-- Desktop Navigation + Compact Language Switch -->
+    <div class="hidden md:flex items-center gap-4">
+      <nav class="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
+        <a href={`${homeUrl}#products`} class="nav-link px-3 py-1.5 rounded-md">{t.nav.products}</a>
+        <a href={`${homeUrl}#opensource`} class="nav-link px-3 py-1.5 rounded-md">{t.nav.openSource}</a>
+        <a href={`${homeUrl}#roadmap`} class="nav-link px-3 py-1.5 rounded-md">{t.nav.betaProgram}</a>
+        <a href={`${homeUrl}#about`} class="nav-link px-3 py-1.5 rounded-md">{t.nav.studio}</a>
+      </nav>
+
+      <div class="h-4 w-px bg-black/20"></div>
+
+      <div class="inline-flex items-center rounded-md bg-black/10 p-0.5 text-xs font-mono-tech font-semibold" aria-label="Language">
+        <a
+          href={enUrl}
+          class:list={[
+            'px-2 py-1 rounded transition',
+            locale === 'en' ? 'bg-[#141518] text-[#FCCC4E]' : 'text-[#141518]/80 hover:text-[#141518]',
+          ]}
+        >
+          EN
+        </a>
+        <a
+          href={deUrl}
+          class:list={[
+            'px-2 py-1 rounded transition',
+            locale === 'de' ? 'bg-[#141518] text-[#FCCC4E]' : 'text-[#141518]/80 hover:text-[#141518]',
+          ]}
+        >
+          DE
+        </a>
+      </div>
+    </div>
+
+    <!-- Mobile Right Controls: Lang Switch + Burger -->
+    <div class="md:hidden flex items-center gap-2">
+      <div class="inline-flex items-center rounded-md bg-black/10 p-0.5 text-xs font-mono-tech font-semibold">
+        <a
+          href={enUrl}
+          class:list={[
+            'px-2 py-1 rounded transition',
+            locale === 'en' ? 'bg-[#141518] text-[#FCCC4E]' : 'text-[#141518]/80',
+          ]}
+        >
+          EN
+        </a>
+        <a
+          href={deUrl}
+          class:list={[
+            'px-2 py-1 rounded transition',
+            locale === 'de' ? 'bg-[#141518] text-[#FCCC4E]' : 'text-[#141518]/80',
+          ]}
+        >
+          DE
+        </a>
+      </div>
+      <button
+        id="burger-btn"
+        type="button"
+        aria-label="Toggle menu"
+        aria-expanded="false"
+        class="inline-flex items-center justify-center p-2 rounded-md text-[#141518] hover:bg-black/10 transition cursor-pointer"
+      >
+        <svg id="icon-burger" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown Menu -->
+  <div id="mobile-menu" class="hidden md:hidden border-t border-black/15 bg-[#FCCC4E] px-4 py-3 shadow-lg">
+    <nav class="flex flex-col gap-1 text-sm font-semibold">
+      <a href={`${homeUrl}#products`} class="mobile-nav-link nav-link px-3 py-2 rounded-md">{t.nav.products}</a>
+      <a href={`${homeUrl}#opensource`} class="mobile-nav-link nav-link px-3 py-2 rounded-md">{t.nav.openSource}</a>
+      <a href={`${homeUrl}#roadmap`} class="mobile-nav-link nav-link px-3 py-2 rounded-md">{t.nav.betaProgram}</a>
+      <a href={`${homeUrl}#about`} class="mobile-nav-link nav-link px-3 py-2 rounded-md">{t.nav.studio}</a>
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const header = document.getElementById('site-header');
+    if (header) {
+      const onScroll = () => {
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
+        header.classList.toggle('is-scrolled', y > 36);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+
+    const burgerBtn = document.getElementById('burger-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconBurger = document.getElementById('icon-burger');
+    const iconClose = document.getElementById('icon-close');
+
+    const closeMenu = () => {
+      if (!mobileMenu || !burgerBtn) return;
+      mobileMenu.classList.add('hidden');
+      iconBurger?.classList.remove('hidden');
+      iconClose?.classList.add('hidden');
+      burgerBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    burgerBtn?.addEventListener('click', () => {
+      if (!mobileMenu) return;
+      const isOpen = !mobileMenu.classList.contains('hidden');
+      mobileMenu.classList.toggle('hidden', isOpen);
+      iconBurger?.classList.toggle('hidden', !isOpen);
+      iconClose?.classList.toggle('hidden', isOpen);
+      burgerBtn.setAttribute('aria-expanded', String(!isOpen));
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+  })();
+</script>

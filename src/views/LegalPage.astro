@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLocalizedPath, translations, type Locale } from '../i18n/translations';
+
+interface Props {
+  locale: Locale;
+  page: 'contact' | 'imprint' | 'privacy';
+}
+
+const { locale, page } = Astro.props;
+const t = translations[locale];
+const homeUrl = getLocalizedPath('/', locale);
+
+const titles = {
+  contact: { en: 'Contact', de: 'Kontakt' },
+  imprint: { en: 'Imprint (Impressum)', de: 'Impressum' },
+  privacy: { en: 'Privacy Policy', de: 'Datenschutz' },
+};
+
+const notice = {
+  en: 'Placeholder page — add your legal details and contact address here before publishing.',
+  de: 'Platzhalter-Seite — hier vor der Veröffentlichung deine rechtlichen Angaben und Kontaktdaten ergänzen.',
+};
+---
+
+<BaseLayout locale={locale} title={titles[page][locale]}>
+  <section class="py-16">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+      <a href={homeUrl} class="inline-flex items-center gap-1.5 text-xs font-mono-tech text-[#FCCC4E] hover:underline mb-6">
+        ← {t.product.backHome}
+      </a>
+      <h1 class="text-3xl font-bold text-[#F2F4F7] mb-6">{titles[page][locale]}</h1>
+      <div class="p-6 rounded-xl bg-[#1C1E22] border border-[#2F333B] text-sm text-[#9AA1AE] space-y-3 leading-relaxed">
+        <p>{notice[locale]}</p>
+        <p class="font-mono-tech text-xs text-[#FCCC4E]">MAGYNHARD · magynhard.com</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

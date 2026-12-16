@@ -1,0 +1,14 @@
+---
+import ProjectDetailPage from '../../../views/ProjectDetailPage.astro';
+import { openSourceProjects } from '../../../data/projects';
+
+export function getStaticPaths() {
+  return openSourceProjects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+---
+<ProjectDetailPage locale="de" project={project} />

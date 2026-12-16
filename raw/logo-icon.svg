@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">MAGYNHARD Logo Icon</title>
+  <rect width="128" height="128" rx="24" fill="#FCCC4E"/>
+  <path d="M24 32h68l20 32-20 32H24a8 8 0 0 1-8-8V40a8 8 0 0 1 8-8z" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M36 82V46h9l13 26 13-26h9v36h-8V59L61 82h-6L44 59v23h-8z" fill="#000"/>
+</svg>
